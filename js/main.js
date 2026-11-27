@@ -67,21 +67,34 @@
   }).join("");
 
   // team: big name list drives the profile card.
+  // The card is built ONCE with one stacked layer per member; picking a member
+  // only toggles classes, so photos cross-fade instead of jumping.
   // Auto-rotates every TEAM_MS; pauses while the pointer/focus is on the section
   // (or it is off-screen) and resumes from whichever member is currently shown.
   const TEAM_MS = 2000;
-  const lk = (u, n) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>` : "";
+  const lk = (u, n) => u && u !== "#" ? `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>` : "";
   const list = $("#tlist"), card = $("#tcard"), wrap = $(".team-wrap");
-  let cur = -1, hover = false, focus = false, vis = false;
+  let cur = -1, hover = false, focus = false, vis = false, swap;
   list.innerHTML = D.team.map((m, i) => `<li><button data-i="${i}">${esc(m.name)}</button></li>`).join("");
+
+  card.innerHTML = `<div class="tstack">${D.team.map(m => m.img
+    ? `<img src="${esc(m.img)}" alt="${esc(m.name)}" decoding="async">`
+    : `<div class="ph" aria-hidden="true">${esc(m.name.replace(/^Dr\.\s*/, "")[0])}</div>`).join("")}</div><div class="plate"><div class="pi"></div></div>`;
+  const layers = [...card.querySelectorAll(".tstack > *")], pi = $(".pi", card);
+
   const hold = () => card.classList.toggle("hold", hover || focus || !vis);
   const pick = (i, force) => {
     if (i === cur && !force) return;
-    cur = i;
+    const first = cur < 0; cur = i;
     const m = D.team[i];
     list.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i));
-    const av = m.img ? `<img src="${esc(m.img)}" alt="${esc(m.name)}">` : `<div class="ph" aria-hidden="true">${esc(m.name.replace(/^Dr\.\s*/, "")[0])}</div>`;
-    card.innerHTML = `${av}<div class="plate"><b>${esc(m.name)}</b><small>${esc(m.role)}</small><div class="links">${lk(m.linkedin, "LinkedIn")}${lk(m.github, "GitHub")}</div></div>`;
+    layers.forEach((el, j) => el.classList.toggle("on", j === i));
+    const fill = () => {
+      pi.innerHTML = `<b>${esc(m.name)}</b><small>${esc(m.role)}</small><div class="links">${lk(m.linkedin, "LinkedIn")}${lk(m.github, "GitHub")}</div>`;
+      pi.classList.remove("out");
+    };
+    clearTimeout(swap);
+    if (first) fill(); else { pi.classList.add("out"); swap = setTimeout(fill, 220); }
     card.classList.remove("tick"); void card.offsetWidth; card.classList.add("tick");   // restart the timer bar
   };
   const fromEvent = e => { const b = e.target.closest("button"); b && pick(+b.dataset.i) };
