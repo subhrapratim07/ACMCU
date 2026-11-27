@@ -20,7 +20,7 @@ window.ACM = {
   },
   // Footer contact block. Edit the email, address lines and social links here.
   contact: {
-    email: "acm@example.com",
+    email: "acm.caluniv@gmail.com",
     address: [
       "ACM CU, University of Calcutta",
       "Technology Campus (Acharya Prafulla Chandra Siksha Prangan)",

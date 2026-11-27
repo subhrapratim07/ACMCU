@@ -74,7 +74,7 @@
   // only toggles classes, so photos cross-fade instead of jumping.
   // Auto-rotates every TEAM_MS; pauses while the pointer/focus is on the section
   // (or it is off-screen) and resumes from whichever member is currently shown.
-  const TEAM_MS = 2000;
+  const TEAM_MS = 3200;   // time each member stays on screen (ms)
   const lk = (u, n) => u && u !== "#" ? `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>` : "";
   const list = $("#tlist"), card = $("#tcard"), wrap = $(".team-wrap");
   let cur = -1, hover = false, focus = false, vis = false, swap;
@@ -108,7 +108,7 @@
   const hold = () => card.classList.toggle("hold", hover || focus || !vis);
   const pick = (i, force) => {
     if (i === cur && !force) return;
-    const first = cur < 0; cur = i;
+    const first = cur < 0, old = cur; cur = i;
     const m = D.team[i];
     list.querySelectorAll("button").forEach((b, j) => {
       const on = j === i, s = b.firstElementChild, state = on ? "n" : "r";
@@ -118,13 +118,16 @@
         scramble(s, on ? D.team[j].name : D.team[j].role);
       }
     });
-    layers.forEach((el, j) => el.classList.toggle("on", j === i));
+    layers.forEach((el, j) => {
+      el.classList.toggle("on", j === i);
+      el.classList.toggle("prev", j === old && j !== i);   // old photo stays fully visible underneath
+    });
     const fill = () => {
       pi.innerHTML = `<b>${esc(m.name)}</b><small>${esc(m.role)}</small><div class="links">${lk(m.linkedin, "LinkedIn")}${lk(m.github, "GitHub")}</div>`;
       pi.classList.remove("out");
     };
     clearTimeout(swap);
-    if (first) fill(); else { pi.classList.add("out"); swap = setTimeout(fill, 220); }
+    if (first) fill(); else { pi.classList.add("out"); swap = setTimeout(fill, 300); }
     card.classList.remove("tick"); void card.offsetWidth; card.classList.add("tick");   // restart the timer bar
   };
   const fromEvent = e => { const b = e.target.closest("button"); b && pick(+b.dataset.i) };

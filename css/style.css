@@ -194,12 +194,18 @@ body.loading .hero h1,body.loading .hero .label{animation-play-state:paused}
 
 /* team: cross-fading photo layers */
 .tcard .tstack{position:relative;aspect-ratio:1;overflow:hidden;background:#0c0c14}
-.tcard .tstack>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(1.1);filter:blur(8px);transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter .8s ease}
-.tcard .tstack>.on{opacity:1;transform:none;filter:none}
+/* Photo change = a pure, smooth cross-fade (opacity only).
+   The new photo fades in on top while the old one stays fully visible underneath. */
+.tcard .tstack>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:0;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:opacity;
+  transition:opacity 1s cubic-bezier(.4,0,.2,1)}
+.tcard .tstack>.on{opacity:1;z-index:2}
+.tcard .tstack>.prev{opacity:1;z-index:1;transition:none}
 .plate{min-height:6.4rem}
-.pi{display:flex;flex-direction:column;gap:.2rem;transition:opacity .22s,transform .22s}
-.pi.out{opacity:0;transform:translateY(6px)}
+.pi{display:flex;flex-direction:column;gap:.2rem;transition:opacity .3s ease}
+.pi.out{opacity:0}
 @media (prefers-reduced-motion:reduce){.tcard .tstack>*,.pi{transition:opacity .2s!important}}
 
+/* team list: role -> name scramble (keeps layout stable while letters change) */
 #tlist button span{display:inline-block}
 #tlist button{min-height:1.1em}
