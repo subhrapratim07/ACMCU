@@ -194,17 +194,20 @@ body.loading .hero h1,body.loading .hero .label{animation-play-state:paused}
 
 /* team: cross-fading photo layers */
 .tcard .tstack{position:relative;aspect-ratio:1;overflow:hidden;background:#0c0c14}
-/* Photo change = a pure, smooth cross-fade (opacity only).
-   The new photo fades in on top while the old one stays fully visible underneath. */
+/* Photo change = fade out the old photo, THEN fade in the new one (no overlap, so faces never ghost). */
 .tcard .tstack>*{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:0;
   backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:opacity;
-  transition:opacity 1s cubic-bezier(.4,0,.2,1)}
-.tcard .tstack>.on{opacity:1;z-index:2}
-.tcard .tstack>.prev{opacity:1;z-index:1;transition:none}
+  transition:opacity .45s ease}
+.tcard .tstack>.on{opacity:1;z-index:1;transition:opacity .6s ease .4s}
 .plate{min-height:6.4rem}
 .pi{display:flex;flex-direction:column;gap:.2rem;transition:opacity .3s ease}
 .pi.out{opacity:0}
-@media (prefers-reduced-motion:reduce){.tcard .tstack>*,.pi{transition:opacity .2s!important}}
+/* keep the team fades visible even when the OS has "reduce motion"/"animation effects off" (common on Windows laptops) */
+@media (prefers-reduced-motion:reduce){
+  .tcard .tstack>*{transition:opacity .45s ease!important}
+  .tcard .tstack>.on{transition:opacity .6s ease .4s!important}
+  .pi{transition:opacity .3s ease!important}
+}
 
 /* team list: role -> name scramble (keeps layout stable while letters change) */
 #tlist button span{display:inline-block}

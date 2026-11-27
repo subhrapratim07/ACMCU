@@ -83,11 +83,10 @@
     `<li><button data-i="${i}" aria-label="${esc(m.name)}"><span data-s="r">${esc(m.role)}</span></button></li>`).join("");
 
   // text-change animation: letters scramble, then settle left to right
-  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", reduced = matchMedia("(prefers-reduced-motion:reduce)").matches, raf = new WeakMap();
+  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", raf = new WeakMap();
   const scramble = (el, to) => {
     cancelAnimationFrame(raf.get(el));
-    if (reduced) { el.textContent = to; return }
-    const len = Math.max(el.textContent.length, to.length), total = 20; let f = 0;
+      const len = Math.max(el.textContent.length, to.length), total = 20; let f = 0;
     const step = () => {
       const p = ++f / total; let out = "";
       for (let i = 0; i < len; i++) {
@@ -108,7 +107,7 @@
   const hold = () => card.classList.toggle("hold", hover || focus || !vis);
   const pick = (i, force) => {
     if (i === cur && !force) return;
-    const first = cur < 0, old = cur; cur = i;
+    const first = cur < 0; cur = i;
     const m = D.team[i];
     list.querySelectorAll("button").forEach((b, j) => {
       const on = j === i, s = b.firstElementChild, state = on ? "n" : "r";
@@ -118,10 +117,7 @@
         scramble(s, on ? D.team[j].name : D.team[j].role);
       }
     });
-    layers.forEach((el, j) => {
-      el.classList.toggle("on", j === i);
-      el.classList.toggle("prev", j === old && j !== i);   // old photo stays fully visible underneath
-    });
+    layers.forEach((el, j) => el.classList.toggle("on", j === i));
     const fill = () => {
       pi.innerHTML = `<b>${esc(m.name)}</b><small>${esc(m.role)}</small><div class="links">${lk(m.linkedin, "LinkedIn")}${lk(m.github, "GitHub")}</div>`;
       pi.classList.remove("out");
