@@ -66,7 +66,10 @@
     return `<li><a href="${esc(s.url || "#")}" aria-label="${esc(s.name)}" title="${esc(s.name)}"${live ? ' target="_blank" rel="noopener"' : ""}><i class="${esc(s.icon)}" aria-hidden="true"></i></a></li>`;
   }).join("");
 
-  // team: big name list drives the profile card.
+  // team: big list drives the profile card.
+  // Each list item shows the member's ROLE by default; the active/hovered
+  // member scrambles into their NAME, and scrambles back to the role when
+  // another member becomes active.
   // The card is built ONCE with one stacked layer per member; picking a member
   // only toggles classes, so photos cross-fade instead of jumping.
   // Auto-rotates every TEAM_MS; pauses while the pointer/focus is on the section
@@ -75,7 +78,27 @@
   const lk = (u, n) => u && u !== "#" ? `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>` : "";
   const list = $("#tlist"), card = $("#tcard"), wrap = $(".team-wrap");
   let cur = -1, hover = false, focus = false, vis = false, swap;
-  list.innerHTML = D.team.map((m, i) => `<li><button data-i="${i}">${esc(m.name)}</button></li>`).join("");
+
+  list.innerHTML = D.team.map((m, i) =>
+    `<li><button data-i="${i}" aria-label="${esc(m.name)}"><span data-s="r">${esc(m.role)}</span></button></li>`).join("");
+
+  // text-change animation: letters scramble, then settle left to right
+  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", reduced = matchMedia("(prefers-reduced-motion:reduce)").matches, raf = new WeakMap();
+  const scramble = (el, to) => {
+    cancelAnimationFrame(raf.get(el));
+    if (reduced) { el.textContent = to; return }
+    const len = Math.max(el.textContent.length, to.length), total = 20; let f = 0;
+    const step = () => {
+      const p = ++f / total; let out = "";
+      for (let i = 0; i < len; i++) {
+        const c = to[i] || "";
+        out += i / len < p || c === " " ? c : GLYPHS[Math.random() * 26 | 0];
+      }
+      el.textContent = f >= total ? to : out;
+      if (f < total) raf.set(el, requestAnimationFrame(step));
+    };
+    step();
+  };
 
   card.innerHTML = `<div class="tstack">${D.team.map(m => m.img
     ? `<img src="${esc(m.img)}" alt="${esc(m.name)}" decoding="async">`
@@ -87,7 +110,14 @@
     if (i === cur && !force) return;
     const first = cur < 0; cur = i;
     const m = D.team[i];
-    list.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", j === i));
+    list.querySelectorAll("button").forEach((b, j) => {
+      const on = j === i, s = b.firstElementChild, state = on ? "n" : "r";
+      b.classList.toggle("on", on);
+      if (s.dataset.s !== state) {            // only animate when the state really changes
+        s.dataset.s = state;
+        scramble(s, on ? D.team[j].name : D.team[j].role);
+      }
+    });
     layers.forEach((el, j) => el.classList.toggle("on", j === i));
     const fill = () => {
       pi.innerHTML = `<b>${esc(m.name)}</b><small>${esc(m.role)}</small><div class="links">${lk(m.linkedin, "LinkedIn")}${lk(m.github, "GitHub")}</div>`;

@@ -200,3 +200,6 @@ body.loading .hero h1,body.loading .hero .label{animation-play-state:paused}
 .pi{display:flex;flex-direction:column;gap:.2rem;transition:opacity .22s,transform .22s}
 .pi.out{opacity:0;transform:translateY(6px)}
 @media (prefers-reduced-motion:reduce){.tcard .tstack>*,.pi{transition:opacity .2s!important}}
+
+#tlist button span{display:inline-block}
+#tlist button{min-height:1.1em}
