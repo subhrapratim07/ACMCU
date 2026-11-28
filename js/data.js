@@ -48,9 +48,9 @@ window.ACM = {
     { name: "Dr. Sankhayan Choudhury", role: "Faculty Sponsor", img: "assets/images/faculty/sankhayan_choudhury.png", linkedin: "#", github: "" },
     { name: "Mrinal Das", role: "Secretary", img: "assets/images/faculty/Mrinal.png", linkedin: "#", github: "" },
     { name: "Shinjini Bhattacharya", role: "Chair", img: "assets/images/faculty/Shinjini.png", linkedin: "#", github: "#" },
-    { name: "Debmalya Ghosh", role: "Vice Chair", img: "", linkedin: "#", github: "#" },
+    { name: "Debmalya Ghosh", role: "Vice Chair", img: "assets/images/faculty/debmalya.png", linkedin: "#", github: "#" },
     { name: "Roni Dey", role: "Treasurer", img: "assets/images/faculty/Roni.png", linkedin: "#", github: "#" },
     { name: "Subhra Pratim Mondal", role: "Web Master", img: "assets/images/faculty/Subhra.png", linkedin: "#", github: "#" },
-    { name: "Debasmita Pal", role: "Membership Chair", img: "", linkedin: "#", github: "#" }
+    { name: "Debasmita Pal", role: "Membership Chair", img: "assets/images/faculty/Debasmita.png", linkedin: "#", github: "#" }
   ]
 };
